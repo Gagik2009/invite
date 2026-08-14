@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хчо ♥ Мариам</title>
+<style>
+  :root{
+    --pink-1:#fff7fa;
+    --pink-2:#ffe6ef;
+    --pink-3:#ffd0e0;
+    --rose:#e4557f;
+    --rose-soft:#ff8fb1;
+    --rose-deep:#c23e68;
+    --ink:#4a2b36;
+    --ink-soft:#8a6b76;
+    --shadow:0 18px 45px -20px rgba(200,60,110,.45);
+    --shadow-lg:0 30px 70px -25px rgba(200,60,110,.55);
+    --radius:28px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 15% -10%, #fff 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(900px 600px at 100% 0%, var(--pink-3) 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(165deg, var(--pink-1) 0%, var(--pink-2) 45%, #fff 100%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:22px 16px 40px;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.01em}
+
+  /* ---------- фоновые сердечки ---------- */
+  .bg-hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bg-hearts span{position:absolute;bottom:-60px;font-size:22px;opacity:.35;animation:rise linear infinite}
+  @keyframes rise{
+    0%{transform:translateY(0) rotate(0deg) scale(.9);opacity:0}
+    10%{opacity:.45}
+    100%{transform:translateY(-115dvh) rotate(320deg) scale(1.15);opacity:0}
+  }
+
+  /* ---------- каркас ---------- */
+  .stage{position:relative;z-index:1;width:100%;max-width:560px}
+  .screen{display:none;animation:in .55s cubic-bezier(.2,.8,.25,1) both}
+  .screen.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+
+  .card{
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-lg);
+    padding:32px 26px 28px;
+  }
+  @media (max-width:420px){ .card{padding:26px 18px 24px;border-radius:24px} }
+
+  .steps{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
+  .steps i{width:26px;height:4px;border-radius:99px;background:var(--pink-3);transition:.3s}
+  .steps i.on{background:var(--rose);width:34px}
+
+  .eyebrow{
+    text-transform:uppercase;letter-spacing:.22em;font-size:11px;
+    color:var(--rose);opacity:.9;text-align:center;margin:0 0 12px;font-weight:600;
+  }
+  .names{font-family:Georgia,serif;font-size:14px;letter-spacing:.32em;text-transform:uppercase;color:var(--rose);text-align:center;margin-bottom:16px}
+  .title{font-size:31px;line-height:1.22;text-align:center;margin:0 0 10px;color:var(--rose-deep)}
+  .sub{text-align:center;color:var(--ink-soft);font-size:15px;line-height:1.55;margin:0 0 22px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--rose-soft);margin:24px 0;font-size:14px}
+  .divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--pink-3),transparent)}
+  .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 12px;font-weight:600;text-align:center}
+
+  /* ---------- страница 1: письмо ---------- */
+  .seal{font-size:56px;text-align:center;line-height:1;margin-bottom:6px;animation:beat 1.9s ease-in-out infinite;filter:drop-shadow(0 14px 20px rgba(226,85,127,.3))}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .letter{
+    font-family:Georgia,serif;font-size:17px;line-height:1.75;color:var(--ink);
+    text-align:center;padding:0 4px;
+  }
+  .letter .sig{display:block;margin-top:18px;font-size:15px;color:var(--rose);letter-spacing:.06em}
+
+  .answer-row{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:26px;min-height:60px}
+  #btnNo{transition:transform .2s cubic-bezier(.3,1.5,.5,1), opacity .25s}
+  #btnYes{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+  .noHint{text-align:center;font-size:13.5px;color:var(--ink-soft);margin-top:16px;min-height:20px;transition:.25s}
+
+  /* ---------- страница 2: дата и время ---------- */
+  .days{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .days::-webkit-scrollbar{height:6px}
+  .days::-webkit-scrollbar-thumb{background:var(--pink-3);border-radius:99px}
+  .day{
+    flex:0 0 auto;scroll-snap-align:start;width:74px;padding:12px 8px;border-radius:18px;
+    background:#fff;border:1.5px solid var(--pink-2);text-align:center;cursor:pointer;transition:.22s;
+  }
+  .day:hover{transform:translateY(-3px);border-color:var(--rose-soft)}
+  .day .dw{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+  .day .dd{font-size:24px;font-family:Georgia,serif;line-height:1.25;color:var(--rose-deep)}
+  .day .dm{font-size:11px;color:var(--ink-soft)}
+  .day.sel{background:linear-gradient(160deg,var(--rose-soft),var(--rose));border-color:var(--rose);box-shadow:0 12px 24px -12px var(--rose)}
+  .day.sel .dw,.day.sel .dd,.day.sel .dm{color:#fff}
+
+  .clock{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    background:linear-gradient(160deg,#fff,var(--pink-1));
+    border:1.5px solid var(--pink-2);border-radius:24px;padding:18px;
+    transition:.2s;
+  }
+  .clock:focus-within{border-color:var(--rose-soft);box-shadow:0 0 0 4px rgba(255,143,177,.18)}
+  .clock .ci{font-size:30px;line-height:1}
+  .clock input{
+    font-family:Georgia,serif;font-size:38px;color:var(--rose-deep);
+    border:none;background:transparent;outline:none;padding:0;width:auto;
+    text-align:center;
+  }
+  .clock input::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer;transform:scale(1.3)}
+  .timeNote{text-align:center;font-size:13px;color:var(--ink-soft);margin-top:10px}
+
+  /* ---------- страница 3: категории ---------- */
+  .places{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+  @media (max-width:330px){ .places{grid-template-columns:1fr} }
+  .place{
+    display:flex;align-items:center;gap:12px;padding:14px 13px;border-radius:20px;
+    background:#fff;border:1.5px solid var(--pink-2);cursor:pointer;transition:.22s;
+  }
+  .place:hover{transform:translateY(-3px);border-color:var(--rose-soft);box-shadow:var(--shadow)}
+  .place .pi{font-size:25px;line-height:1}
+  .place .pn{font-size:15px;font-weight:600;line-height:1.2}
+  .place .pd{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .place.sel{background:linear-gradient(160deg,var(--rose-soft),var(--rose));border-color:var(--rose);box-shadow:0 14px 28px -14px var(--rose)}
+  .place.sel .pn,.place.sel .pd{color:#fff}
+
+  input[type="text"]{
+    width:100%;padding:13px 16px;border-radius:16px;border:1.5px solid var(--pink-2);
+    background:#fff;font:inherit;color:var(--ink);outline:none;transition:.2s;
+  }
+  input[type="text"]:focus{border-color:var(--rose-soft);box-shadow:0 0 0 4px rgba(255,143,177,.18)}
+
+  /* ---------- кнопки ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:16px 26px;border:none;border-radius:99px;
+    background:linear-gradient(135deg,var(--rose-soft),var(--rose));
+    color:#fff;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;
+    box-shadow:0 16px 32px -14px var(--rose);
+  }
+  .btn.block{width:100%}
+  .btn:hover{filter:brightness(1.04)}
+  .btn:active{filter:brightness(.97)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--rose-deep);border:1.5px solid var(--pink-3);box-shadow:none}
+  .back{display:block;margin:16px auto 0;background:none;border:none;color:var(--ink-soft);font:inherit;font-size:13px;cursor:pointer;opacity:.8}
+  .back:hover{color:var(--rose)}
+
+  /* ---------- финал ---------- */
+  .final-heart{font-size:62px;text-align:center;line-height:1;margin-bottom:10px;animation:beat 1.6s ease-in-out infinite}
+  .ticket{margin-top:18px;border-radius:22px;padding:22px;text-align:center;background:linear-gradient(160deg,#fff,var(--pink-1));border:1px dashed var(--pink-3)}
+  .ticket .tt{font-family:Georgia,serif;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--rose);margin-bottom:14px}
+  .ticket .tl{font-size:16px;line-height:1.95;color:var(--ink)}
+  .ticket .tl b{font-family:Georgia,serif;color:var(--rose-deep);font-weight:400;font-size:19px}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+  .confetti span{position:absolute;top:-40px;font-size:20px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110dvh) rotate(540deg);opacity:0}}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:var(--rose-deep);color:#fff;padding:12px 22px;border-radius:99px;
+    font-size:14px;opacity:0;transition:.3s;z-index:60;box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .foot{text-align:center;margin-top:16px;font-size:12px;color:var(--ink-soft);opacity:.7}
+</style>
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+<div class="confetti" id="confetti"></div>
+<div class="toast" id="toast"></div>
+
+<div class="stage">
+
+  <!-- ============ СТРАНИЦА 1 · письмо от Хчо ============ -->
+  <section class="screen active" id="s1">
+    <div class="card">
+      <div class="steps"><i class="on"></i><i></i><i></i></div>
+      <div class="seal">💌</div>
+      <div class="names">Хчо &nbsp;♥&nbsp; Мариам</div>
+      <h1 class="title">Мариам,<br>я приглашаю тебя<br>на свидание</h1>
+
+      <div class="divider">♥</div>
+
+      <p class="letter">
+        Долго думал, как это сказать.<br>
+        Решил — вот так.<br>
+        Один вечер. Только ты и я.
+        <span class="sig">— Хчо</span>
+      </p>
+
+      <div class="answer-row">
+        <button class="btn" id="btnYes">Да 💗</button>
+        <button class="btn ghost" id="btnNo">Нет</button>
+      </div>
+      <p class="noHint" id="noHint">&nbsp;</p>
+    </div>
+  </section>
+
+  <!-- ============ СТРАНИЦА 2 · дата и время ============ -->
+  <section class="screen" id="s2">
+    <div class="card">
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+      <p class="eyebrow">Она сказала «Да»</p>
+      <h1 class="title">Когда встретимся?</h1>
+      <p class="sub">Выбери день и любое удобное время.<br>Хчо подстроится.</p>
+
+      <p class="label">Какой день</p>
+      <div class="days" id="days"></div>
+
+      <p class="label" style="margin-top:22px">Во сколько</p>
+      <div class="clock">
+        <span class="ci">⏰</span>
+        <input type="time" id="time" step="60">
+      </div>
+      <p class="timeNote">Любое время — хоть 07:15, хоть 23:40.</p>
+
+      <div class="divider">♥</div>
+      <button class="btn block" id="btnWhen" disabled>Дальше</button>
+    </div>
+  </section>
+
+  <!-- ============ СТРАНИЦА 3 · категория ============ -->
+  <section class="screen" id="s3">
+    <div class="card">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <p class="eyebrow" id="whenEcho"></p>
+      <h1 class="title">Куда пойдём?</h1>
+      <p class="sub">Выбирай смело — он согласен на всё 😌</p>
+
+      <div class="places" id="places"></div>
+
+      <div style="margin-top:14px">
+        <input type="text" id="ownPlace" placeholder="Или свой вариант...">
+      </div>
+
+      <div class="divider">♥</div>
+      <button class="btn block" id="btnWhere" disabled>Подтвердить</button>
+      <button class="back" id="backTo2">← вернуться к дате</button>
+    </div>
+  </section>
+
+  <!-- ============ ФИНАЛ ============ -->
+  <section class="screen" id="s4">
+    <div class="card">
+      <div class="final-heart">💞</div>
+      <h1 class="title">Свидание назначено!</h1>
+      <p class="sub">Всё, обратного пути нет.</p>
+
+      <div class="ticket">
+        <div class="tt">Свидание</div>
+        <div class="tl">
+          <b>Хчо &amp; Мариам</b><br>
+          <span id="fDate">—</span><br>
+          <span id="fTime">—</span><br>
+          <b id="fPlace">—</b>
+        </div>
+      </div>
+
+      <button class="btn block" id="btnShare" style="margin-top:20px">Скопировать ответ для Хчо</button>
+      <p class="foot">скинь это Хчо — или просто сделай скриншот 📸</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================== данные ================== */
+const WEEK = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const WEEK_SHORT = ['вс','пн','вт','ср','чт','пт','сб'];
+const MONTH_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTH_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+
+const PLACES = [
+  {i:'🍣', n:'Суши',        d:'тихо и вкусно'},
+  {i:'🍔', n:'Бургеры',     d:'без церемоний'},
+  {i:'🎬', n:'Кино',        d:'последний ряд'},
+  {i:'🍽️', n:'Ресторан',    d:'по-взрослому'},
+  {i:'🌃', n:'Погулять',    d:'по вечернему городу'},
+  {i:'☕', n:'Кофейня',     d:'просто поговорить'},
+  {i:'🍕', n:'Пицца',       d:'делим одну'},
+  {i:'🍨', n:'Десерты',     d:'сначала сладкое'},
+  {i:'🎳', n:'Боулинг',     d:'проигравший платит'},
+  {i:'🎤', n:'Караоке',     d:'дуэтом, конечно'},
+  {i:'🎡', n:'Аттракционы', d:'колесо обозрения'},
+  {i:'🏞️', n:'Пикник',      d:'плед и природа'},
+  {i:'🎨', n:'Выставка',    d:'культурная программа'},
+  {i:'🚗', n:'Наугад',      d:'просто поехали'}
+];
+
+const NO_PHRASES = [
+  'Хм. Попробуй ещё раз.',
+  'Кнопка что-то занервничала.',
+  'Она уменьшается. Совпадение? Не думаю.',
+  'Ну Мариам…',
+  'Она уже почти сдалась.',
+  'Ещё чуть-чуть, и её не станет.',
+  'Всё. Кнопки «нет» больше нет 💘'
+];
+
+/* ================== утилиты ================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function show(id){
+  $$('.screen').forEach(el => el.classList.remove('active'));
+  $('#'+id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function toast(text){
+  const t = $('#toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function fmtDate(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.getDate() + ' ' + MONTH_GEN[d.getMonth()] + ' ' + d.getFullYear();
+}
+function fmtWeekday(iso){ return WEEK[new Date(iso+'T00:00:00').getDay()]; }
+
+/* ================== фон и конфетти ================== */
+(function hearts(){
+  const wrap = $('#bgHearts');
+  const set = ['💗','💕','🤍','💖','🌸','💘'];
+  for(let i=0;i<18;i++){
+    const s = document.createElement('span');
+    s.textContent = set[i % set.length];
+    s.style.left = Math.random()*100 + '%';
+    s.style.fontSize = (14 + Math.random()*22) + 'px';
+    s.style.animationDuration = (13 + Math.random()*14) + 's';
+    s.style.animationDelay = (-Math.random()*22) + 's';
+    wrap.appendChild(s);
+  }
+})();
+
+function confetti(){
+  const wrap = $('#confetti');
+  const set = ['💗','💖','✨','💕','🌸','🤍','💞'];
+  for(let i=0;i<55;i++){
+    const s = document.createElement('span');
+    s.textContent = set[Math.floor(Math.random()*set.length)];
+    s.style.left = Math.random()*100 + '%';
+    s.style.fontSize = (14 + Math.random()*24) + 'px';
+    s.style.animationDuration = (2.6 + Math.random()*2.6) + 's';
+    s.style.animationDelay = (Math.random()*0.9) + 's';
+    wrap.appendChild(s);
+    setTimeout(()=>s.remove(), 7000);
+  }
+}
+
+/* ================== страница 1: кнопка «нет» ================== */
+const state = { date:null, time:null, place:null };
+let noCount = 0, noDead = false;
+const noPos = {x:0, y:0};
+const btnNo = $('#btnNo'), btnYes = $('#btnYes'), noHint = $('#noHint');
+
+const noScale = () => Math.max(0.1, 1 - noCount * 0.14);
+function applyNo(){
+  btnNo.style.transform = 'translate('+noPos.x+'px,'+noPos.y+'px) scale('+noScale()+')';
+}
+
+/* наведение курсором — кнопка только убегает, размер не меняется */
+function dodgeNo(){
+  if(noDead) return;
+  const rx = 70, ry = 42;
+  let x, y;
+  do{
+    x = (Math.random()*2 - 1) * rx;
+    y = (Math.random()*2 - 1) * ry;
+  } while(Math.hypot(x - noPos.x, y - noPos.y) < 55);
+  noPos.x = x; noPos.y = y;
+  applyNo();
+}
+
+/* нажатие — вот только теперь уменьшается */
+function pressNo(e){
+  if(e) e.preventDefault();
+  if(noDead) return;
+  noCount++;
+  applyNo();
+  btnYes.style.transform = 'scale(' + Math.min(1.28, 1 + noCount*0.045) + ')';
+  noHint.textContent = NO_PHRASES[Math.min(noCount-1, NO_PHRASES.length-1)];
+
+  if(noCount >= 7){
+    noDead = true;
+    btnNo.style.opacity = '0';
+    btnNo.style.pointerEvents = 'none';
+    btnNo.disabled = true;
+  }
+}
+btnNo.addEventListener('mouseenter', dodgeNo);
+btnNo.addEventListener('click', pressNo);
+
+btnYes.addEventListener('click', () => { show('s2'); confetti(); });
+
+/* ================== страница 2: дата и время ================== */
+(function buildDays(){
+  const box = $('#days');
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let i=0;i<14;i++){
+    const d = new Date(today); d.setDate(today.getDate()+i);
+    const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const el = document.createElement('div');
+    el.className = 'day';
+    el.innerHTML = '<div class="dw">'+(i===0?'сегодня':i===1?'завтра':WEEK_SHORT[d.getDay()])+'</div>'+
+                   '<div class="dd">'+d.getDate()+'</div>'+
+                   '<div class="dm">'+MONTH_SHORT[d.getMonth()]+'</div>';
+    el.onclick = () => {
+      $$('#days .day').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      state.date = iso;
+      checkWhen();
+    };
+    box.appendChild(el);
+  }
+})();
+
+$('#time').addEventListener('input', e => { state.time = e.target.value; checkWhen(); });
+function checkWhen(){ $('#btnWhen').disabled = !(state.date && state.time); }
+
+$('#btnWhen').onclick = () => {
+  $('#whenEcho').textContent = fmtWeekday(state.date) + ', ' + fmtDate(state.date) + ' · ' + state.time;
+  show('s3');
+};
+
+/* ================== страница 3: категории ================== */
+(function buildPlaces(){
+  const box = $('#places');
+  PLACES.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'place';
+    el.innerHTML = '<div class="pi">'+p.i+'</div><div><div class="pn">'+p.n+'</div><div class="pd">'+p.d+'</div></div>';
+    el.onclick = () => {
+      $$('#places .place').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      $('#ownPlace').value = '';
+      state.place = p.i + ' ' + p.n;
+      $('#btnWhere').disabled = false;
+    };
+    box.appendChild(el);
+  });
+})();
+
+$('#ownPlace').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  if(v){
+    $$('#places .place').forEach(x=>x.classList.remove('sel'));
+    state.place = '💫 ' + v;
+    $('#btnWhere').disabled = false;
+  } else {
+    state.place = null;
+    $('#btnWhere').disabled = true;
+  }
+});
+
+$('#backTo2').onclick = () => show('s2');
+
+$('#btnWhere').onclick = () => {
+  $('#fDate').textContent  = fmtWeekday(state.date) + ', ' + fmtDate(state.date);
+  $('#fTime').textContent  = 'в ' + state.time;
+  $('#fPlace').textContent = state.place;
+  show('s4');
+  confetti();
+  setTimeout(confetti, 700);
+};
+
+/* ================== финал ================== */
+$('#btnShare').onclick = async () => {
+  const text =
+    'Мариам сказала ДА 💗\n' +
+    fmtWeekday(state.date) + ', ' + fmtDate(state.date) + ', в ' + state.time + '\n' +
+    'Куда: ' + state.place + '\n' +
+    'Хчо, не опаздывай.';
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('Ответ скопирован ♥');
+  }catch(e){
+    toast('Сделай скриншот 📸');
+  }
+};
+</script>
+</body>
+</html>
